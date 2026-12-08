@@ -288,7 +288,7 @@
           <span class="item__amount">${rupiah(d.amount)}</span>
           <div class="item__actions">
             ${action}
-            <button class="item__del" data-del="${d.id}" aria-label="Hapus catatan ${label}">${TRASH_ICON}</button>
+            ${d.paidAt ? "" : `<button class="item__del" data-del="${d.id}" aria-label="Hapus catatan ${label}">${TRASH_ICON}</button>`}
           </div>
         </div>
       </div>`;
@@ -408,9 +408,15 @@
         if (undo) showToast(`${d.debtor} → ${d.creditor} dikembalikan ke belum lunas`, undo);
       });
     } else if (del) {
-      animateOut(del, async () => {
-        const removed = debts.find((d) => d.id === del.dataset.del);
-        if (!removed) return;
+      const removed = debts.find((d) => d.id === del.dataset.del);
+      if (!removed || removed.paidAt) return; // catatan lunas tidak boleh dihapus
+      confirmDelete(removed).then((yes) => {
+        if (yes) animateOut(del, () => deleteDebt(removed));
+      });
+    }
+  });
+
+  async function deleteDebt(removed) {
         const ok = await sync(() => api("DELETE", `/${encodeURIComponent(removed.id)}`).then(() => true));
         if (!ok) return;
         debts = debts.filter((d) => d.id !== removed.id);
@@ -422,8 +428,44 @@
             render();
           })
         );
-      });
-    }
+  }
+
+  // ---------- Pop-up konfirmasi hapus ----------
+  const confirmEls = {
+    backdrop: $("confirmBackdrop"),
+    box: $("confirmBox"),
+    detail: $("confirmDetail"),
+    yes: $("confirmYes"),
+    no: $("confirmNo"),
+  };
+  let confirmResolve = null;
+
+  function confirmDelete(d) {
+    confirmEls.detail.innerHTML = `
+      <div class="pair__faces">${avatar(d.debtor, true)}${avatar(d.creditor, true)}</div>
+      <div class="pair__body">
+        <b>${escapeHTML(d.debtor)}</b> <span class="arrow">→</span> <b>${escapeHTML(d.creditor)}</b>
+        <small>${d.note ? escapeHTML(d.note) : "Tanpa keterangan"} · ${shortDate(d.date)}</small>
+      </div>
+      <span class="pair__amount">${rupiah(d.amount)}</span>`;
+    confirmEls.backdrop.hidden = false;
+    confirmEls.box.hidden = false;
+    setTimeout(() => confirmEls.no.focus(), 50);
+    return new Promise((resolve) => (confirmResolve = resolve));
+  }
+  function closeConfirm(answer) {
+    if (!confirmResolve) return;
+    confirmEls.backdrop.hidden = true;
+    confirmEls.box.hidden = true;
+    const resolve = confirmResolve;
+    confirmResolve = null;
+    resolve(answer);
+  }
+  confirmEls.yes.addEventListener("click", () => closeConfirm(true));
+  confirmEls.no.addEventListener("click", () => closeConfirm(false));
+  confirmEls.backdrop.addEventListener("click", () => closeConfirm(false));
+  document.addEventListener("keydown", (ev) => {
+    if (ev.key === "Escape" && confirmResolve) closeConfirm(false);
   });
 
   els.tabs.addEventListener("click", (ev) => {

@@ -423,3 +423,54 @@ input { font: inherit; color: inherit; }
   }
   .hero { border-radius: 0 0 32px 32px; }
 }
+
+/* Pop-up konfirmasi */
+.confirm-backdrop {
+  position: fixed; inset: 0;
+  background: rgba(60, 10, 35, 0.5);
+  backdrop-filter: blur(3px);
+  z-index: 40;
+  animation: fade 0.2s ease;
+}
+.confirm {
+  position: fixed;
+  left: 50%; top: 50%;
+  transform: translate(-50%, -50%);
+  width: calc(100% - 40px); max-width: 360px;
+  background: var(--card);
+  border-radius: 26px;
+  padding: 24px 20px 20px;
+  text-align: center;
+  z-index: 41;
+  box-shadow: 0 30px 60px -20px rgba(60, 10, 35, 0.45);
+  animation: confirm-in 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+@keyframes confirm-in {
+  from { opacity: 0; transform: translate(-50%, -46%) scale(0.94); }
+  to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+.confirm__icon {
+  width: 60px; height: 60px; margin: 0 auto 14px;
+  border-radius: 20px;
+  display: grid; place-items: center;
+  color: var(--danger);
+  background: #ffe4ee;
+}
+.confirm__title { font-size: 18px; font-weight: 800; }
+.confirm__detail {
+  margin: 14px 0 0;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--bg);
+  display: flex; align-items: center; gap: 10px;
+  text-align: left;
+}
+.confirm__detail .pair__body { font-size: 14px; }
+.confirm__detail .pair__amount { color: var(--danger); font-size: 14px; }
+.confirm__text { font-size: 13px; color: var(--muted); margin-top: 12px; line-height: 1.5; }
+.confirm__actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; }
+.btn--danger {
+  color: #fff;
+  background: linear-gradient(140deg, #e11d48, #f43f5e);
+  box-shadow: 0 10px 20px -8px rgba(225, 29, 72, 0.55);
+}

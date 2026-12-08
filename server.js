@@ -126,7 +126,7 @@ function readBody(req) {
 // GET    /api/debts/:id    -> satu catatan
 // POST   /api/debts        -> buat catatan baru (boleh kirim id lama, dipakai untuk "Batalkan" hapus)
 // PUT    /api/debts/:id    -> ubah sebagian field (mis. { paidAt: "2026-12-08" } atau { paidAt: null })
-// DELETE /api/debts/:id    -> hapus catatan
+// DELETE /api/debts/:id    -> hapus catatan (ditolak 403 kalau sudah lunas)
 async function handleApi(req, res, id) {
   const list = readData();
   const idx = id ? list.findIndex((d) => d.id === id) : -1;
@@ -169,6 +169,7 @@ async function handleApi(req, res, id) {
 
   if (req.method === "DELETE" && id) {
     if (idx === -1) return send(res, 404, { error: "Catatan tidak ditemukan" });
+    if (list[idx].paidAt) return send(res, 403, { error: "Catatan yang sudah lunas tidak boleh dihapus" });
     list.splice(idx, 1);
     writeData(list);
     return send(res, 204);

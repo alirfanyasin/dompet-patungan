@@ -138,6 +138,21 @@
     </form>
   </div>
 
+  <!-- Pop-up konfirmasi -->
+  <div class="confirm-backdrop" id="confirmBackdrop" hidden></div>
+  <div class="confirm" id="confirmBox" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmText" hidden>
+    <div class="confirm__icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6" /></svg>
+    </div>
+    <h2 class="confirm__title" id="confirmTitle">Hapus catatan?</h2>
+    <div class="confirm__detail" id="confirmDetail"></div>
+    <p class="confirm__text" id="confirmText">Catatan yang dihapus akan hilang dari daftar.</p>
+    <div class="confirm__actions">
+      <button type="button" class="btn btn--ghost" id="confirmNo">Batal</button>
+      <button type="button" class="btn btn--danger" id="confirmYes">Ya, hapus</button>
+    </div>
+  </div>
+
   <!-- Toast -->
   <div class="toast" id="toast" hidden>
     <span id="toastText"></span>
