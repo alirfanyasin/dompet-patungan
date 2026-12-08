@@ -5,7 +5,19 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#e8337f" />
+  <meta name="description" content="Catatan hutang kontrakan: siapa berhutang ke siapa, dan yang sudah lunas." />
   <title>Dompet Hutang</title>
+
+  <!-- PWA -->
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png" />
+  <!-- iOS: buka layar penuh dari Home Screen -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Dompet Hutang" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+  <meta name="format-detection" content="telephone=no" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
@@ -31,6 +43,17 @@
     </header>
 
     <main class="content">
+      <!-- Ajakan pasang aplikasi (PWA) -->
+      <div class="install" id="installCard" hidden>
+        <img class="install__icon" src="/icons/icon-192.png" alt="" width="44" height="44" />
+        <div class="install__body">
+          <p class="install__title">Pasang Dompet Hutang</p>
+          <p class="install__text" id="installText">Buka langsung dari layar utama HP, seperti aplikasi biasa.</p>
+        </div>
+        <button class="install__btn" id="installBtn" hidden>Pasang</button>
+        <button class="install__close" id="installClose" aria-label="Tutup">×</button>
+      </div>
+
       <!-- Siapa hutang ke siapa (sudah dihitung bersih) -->
       <section class="section" id="summarySection" hidden>
         <h2 class="section__title">Siapa hutang ke siapa</h2>

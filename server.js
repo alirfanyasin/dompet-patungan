@@ -16,6 +16,17 @@ const STATIC_FILES = {
   "/index.html": ["index.html", "text/html; charset=utf-8"],
   "/style.css": ["style.css", "text/css; charset=utf-8"],
   "/app.js": ["app.js", "application/javascript; charset=utf-8"],
+  // PWA
+  "/sw.js": ["sw.js", "application/javascript; charset=utf-8"],
+  "/manifest.webmanifest": ["manifest.webmanifest", "application/manifest+json; charset=utf-8"],
+  "/icons/icon-192.png": ["icons/icon-192.png", "image/png"],
+  "/icons/icon-512.png": ["icons/icon-512.png", "image/png"],
+  "/icons/icon-maskable-512.png": ["icons/icon-maskable-512.png", "image/png"],
+  "/icons/apple-touch-icon.png": ["icons/apple-touch-icon.png", "image/png"],
+  "/icons/favicon-32.png": ["icons/favicon-32.png", "image/png"],
+  // iOS kadang meminta ikon di root.
+  "/apple-touch-icon.png": ["icons/apple-touch-icon.png", "image/png"],
+  "/favicon.ico": ["icons/favicon-32.png", "image/png"],
 };
 
 // ---------- Penyimpanan data.json ----------

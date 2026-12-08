@@ -22,9 +22,10 @@ body {
   color: var(--text);
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none; /* tanpa efek tarik/pantul, terasa seperti app native */
 }
 
-button { font: inherit; cursor: pointer; border: 0; background: none; color: inherit; }
+button { font: inherit; cursor: pointer; border: 0; background: none; color: inherit; -webkit-user-select: none; user-select: none; }
 input { font: inherit; color: inherit; }
 
 .app {
@@ -38,7 +39,8 @@ input { font: inherit; color: inherit; }
 /* ---------- Hero ---------- */
 .hero {
   position: relative;
-  padding: 28px 20px 26px;
+  /* safe-area-inset-top: ruang untuk notch/status bar saat dibuka dari Home Screen */
+  padding: calc(28px + env(safe-area-inset-top, 0px)) 20px 26px;
   color: #fff;
   background:
     radial-gradient(circle at 85% 10%, rgba(255, 196, 140, 0.55), transparent 45%),
@@ -117,6 +119,33 @@ input { font: inherit; color: inherit; }
 .pair__body small { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
 .pair__amount { font-weight: 800; font-size: 15px; color: var(--primary); white-space: nowrap; }
 .arrow { color: var(--muted); font-weight: 700; margin: 0 2px; }
+
+/* Install (PWA) */
+.install {
+  display: flex; align-items: center; gap: 12px;
+  margin-top: 18px;
+  padding: 12px 12px 12px 14px;
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  animation: pop 0.3s ease;
+}
+.install__icon { width: 44px; height: 44px; border-radius: 12px; flex-shrink: 0; }
+.install__body { flex: 1; min-width: 0; }
+.install__title { font-weight: 800; font-size: 14px; }
+.install__text { font-size: 12px; color: var(--muted); margin-top: 2px; line-height: 1.4; }
+.install__text b { color: var(--text); }
+.install__btn {
+  padding: 9px 14px; border-radius: 12px;
+  font-size: 13px; font-weight: 700; color: #fff;
+  background: linear-gradient(140deg, var(--primary), var(--primary-2));
+  flex-shrink: 0;
+}
+.install__close {
+  width: 28px; height: 28px; border-radius: 50%;
+  font-size: 20px; line-height: 1; color: var(--muted);
+  flex-shrink: 0; align-self: flex-start;
+}
 
 /* Tabs */
 .tabs {

@@ -56,11 +56,16 @@
 
   // ---------- API (data.json di server) ----------
   async function api(method, path = "", body) {
-    const res = await fetch(API + path, {
-      method,
-      headers: body ? { "Content-Type": "application/json" } : undefined,
-      body: body ? JSON.stringify(body) : undefined,
-    });
+    let res;
+    try {
+      res = await fetch(API + path, {
+        method,
+        headers: body ? { "Content-Type": "application/json" } : undefined,
+        body: body ? JSON.stringify(body) : undefined,
+      });
+    } catch {
+      throw new Error("tidak ada koneksi ke server");
+    }
     if (!res.ok) {
       const msg = await res.json().then((j) => j.error).catch(() => "");
       throw new Error(msg || `Server error ${res.status}`);
@@ -454,6 +459,57 @@
   els.backdrop.addEventListener("click", closeSheet);
   document.addEventListener("keydown", (ev) => {
     if (ev.key === "Escape" && !els.sheet.hidden) closeSheet();
+  });
+
+  // ---------- PWA: service worker & ajakan pasang ----------
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("/sw.js").catch((err) => console.warn("Service worker gagal:", err));
+    });
+  }
+
+  const INSTALL_DISMISS_KEY = "dompet-patungan:install-dismissed";
+  const installCard = $("installCard");
+  const installBtn = $("installBtn");
+  const installText = $("installText");
+  const isStandalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  let deferredPrompt = null;
+
+  const installDismissed = () => localStorage.getItem(INSTALL_DISMISS_KEY) === "1";
+  function showInstall() {
+    if (isStandalone || installDismissed()) return;
+    installCard.hidden = false;
+  }
+
+  // Android / Chrome / Edge: browser memberi tahu kalau aplikasi bisa dipasang.
+  window.addEventListener("beforeinstallprompt", (ev) => {
+    ev.preventDefault();
+    deferredPrompt = ev;
+    installBtn.hidden = false;
+    showInstall();
+  });
+  installBtn.addEventListener("click", async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    installCard.hidden = true;
+  });
+  window.addEventListener("appinstalled", () => {
+    installCard.hidden = true;
+    showToast("Aplikasi terpasang di layar utama 🎉", null);
+  });
+
+  // iOS Safari tidak punya tombol pasang otomatis: tampilkan caranya.
+  if (isIOS && !isStandalone) {
+    installText.innerHTML = "Tekan tombol <b>Bagikan</b> ⬆️ di Safari, lalu pilih <b>Tambah ke Layar Utama</b>.";
+    showInstall();
+  }
+
+  $("installClose").addEventListener("click", () => {
+    installCard.hidden = true;
+    localStorage.setItem(INSTALL_DISMISS_KEY, "1");
   });
 
   fillNameSelects();
