@@ -1,0 +1,9 @@
+{
+  "name": "dompet-patungan",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Catatan hutang teman, data disimpan di data.json",
+  "scripts": {
+    "start": "node server.js"
+  }
+}
