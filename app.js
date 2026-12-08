@@ -554,6 +554,88 @@
     localStorage.setItem(INSTALL_DISMISS_KEY, "1");
   });
 
+  // ---------- Tarik ke bawah untuk refresh ----------
+  // Bekerja saat halaman di posisi paling atas: tarik turun, lepas, data diambil ulang dari server.
+  const ptr = $("ptr");
+  const ptrIcon = ptr.querySelector("svg");
+  const PTR_TRIGGER = 70; // jarak (px) minimal untuk memicu refresh
+  const PTR_MAX = 110;
+  let ptrStartY = null;
+  let ptrPull = 0;
+  let ptrBusy = false;
+
+  const modalOpen = () => !els.sheet.hidden || !$("confirmBox").hidden;
+
+  function ptrShow(distance) {
+    // Indikator mulai tersembunyi di -60px dan turun mengikuti jari.
+    ptr.style.transform = `translate(-50%, ${distance - 60}px)`;
+    ptrIcon.style.transform = `rotate(${distance * 3}deg)`;
+    ptr.classList.toggle("ready", distance >= PTR_TRIGGER);
+  }
+  function ptrHide() {
+    ptr.classList.remove("dragging", "ready", "loading");
+    ptr.style.transform = "";
+    ptrIcon.style.transform = "";
+  }
+
+  document.addEventListener(
+    "touchstart",
+    (ev) => {
+      if (ptrBusy || modalOpen() || window.scrollY > 0 || ev.touches.length !== 1) return;
+      ptrStartY = ev.touches[0].clientY;
+      ptrPull = 0;
+    },
+    { passive: true }
+  );
+
+  document.addEventListener(
+    "touchmove",
+    (ev) => {
+      if (ptrStartY === null) return;
+      const dy = ev.touches[0].clientY - ptrStartY;
+      if (dy <= 0 || window.scrollY > 0) {
+        ptrStartY = null;
+        ptrHide();
+        return;
+      }
+      // Sedang menarik: cegah pantulan bawaan browser (terutama iOS).
+      if (ev.cancelable) ev.preventDefault();
+      ptrPull = Math.min(PTR_MAX, dy * 0.5); // 0.5 = terasa "berat" seperti aplikasi native
+      ptr.classList.add("dragging");
+      ptrShow(ptrPull);
+    },
+    { passive: false }
+  );
+
+  document.addEventListener("touchend", () => {
+    if (ptrStartY === null) return;
+    ptrStartY = null;
+    ptr.classList.remove("dragging");
+    if (ptrPull >= PTR_TRIGGER) refreshData();
+    else ptrHide();
+  });
+  document.addEventListener("touchcancel", () => {
+    ptrStartY = null;
+    ptrHide();
+  });
+
+  async function refreshData() {
+    ptrBusy = true;
+    ptr.classList.add("loading");
+    ptrShow(PTR_TRIGGER);
+    const minDelay = new Promise((r) => setTimeout(r, 600)); // supaya animasi sempat terlihat
+    try {
+      await Promise.all([reload(), minDelay]);
+      showToast(navigator.onLine ? "Data diperbarui ✨" : "Sedang offline, menampilkan data terakhir", null);
+    } catch (err) {
+      await minDelay;
+      showToast(`Gagal memuat data: ${err.message}`, null);
+    } finally {
+      ptrBusy = false;
+      ptrHide();
+    }
+  }
+
   fillNameSelects();
   render();
   (async () => {
