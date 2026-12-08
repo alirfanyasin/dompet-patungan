@@ -30,15 +30,5 @@
     "date": "2026-12-08",
     "createdAt": 1796741737422,
     "paidAt": null
-  },
-  {
-    "id": "mxetysmq140rv",
-    "debtor": "Irfan",
-    "creditor": "Risa",
-    "amount": 30000,
-    "note": "dkasdjask",
-    "date": "2026-12-08",
-    "paidAt": null,
-    "createdAt": 1796742285938
   }
 ]

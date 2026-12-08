@@ -4,7 +4,7 @@
 // - Tambah/ubah/hapus selalu butuh koneksi ke server.
 // Naikkan VERSION setiap kali file aplikasi diubah supaya HP mengambil versi baru.
 
-const VERSION = "v3";
+const VERSION = "v4";
 const SHELL_CACHE = `dompet-shell-${VERSION}`;
 const DATA_CACHE = "dompet-data";
 

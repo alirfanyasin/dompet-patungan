@@ -395,16 +395,20 @@ input { font: inherit; color: inherit; }
 .toast {
   position: fixed;
   left: 50%; transform: translateX(-50%);
-  bottom: calc(100px + var(--safe-bottom));
+  top: calc(16px + env(safe-area-inset-top, 0px)); /* di atas, aman dari notch */
   width: calc(100% - 32px); max-width: 448px;
   background: var(--text); color: #fff;
   border-radius: 16px;
   padding: 12px 12px 12px 16px;
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
   font-size: 14px; font-weight: 500;
-  z-index: 30;
+  z-index: 50;
   box-shadow: 0 14px 30px -10px rgba(0, 0, 0, 0.4);
-  animation: pop 0.25s ease;
+  animation: toast-in 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+@keyframes toast-in {
+  from { opacity: 0; transform: translate(-50%, -24px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
 }
 .toast__action {
   color: var(--accent); font-weight: 700;
